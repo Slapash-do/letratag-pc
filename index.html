@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Éditeur LetraTag 200B</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--ink:#1d2128;--mut:#6b7280;--line:#e3e5ea;--acc:#d6001c;--ok:#16a34a;--warn:#d97706;}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#15171c;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  header h1 span{color:#ff4d5e}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:99px;background:#2a2e36;font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#888}
+  .pill.on .dot{background:#22c55e}.pill.busy .dot{background:#f59e0b}
+  header .sp{flex:1}
+  button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer}
+  button:hover{border-color:#b9bec8}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  button.primary:hover{background:#b80018}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  header button{background:#2a2e36;border-color:#3a3f49;color:#fff}
+  header button.primary{background:var(--acc);border-color:var(--acc)}
+  main{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:18px;padding:18px 20px;max-width:1400px;margin:0 auto}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
+  textarea{width:100%;min-height:170px;font:15px/1.5 Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+  .hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+  .hint code{background:#eef0f3;padding:0 4px;border-radius:4px}
+  .row{display:flex;gap:10px;align-items:center;margin:9px 0;flex-wrap:wrap}
+  .row label{min-width:118px;color:#374151}
+  select,input[type=number]{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#fff}
+  input[type=number]{width:78px}
+  input[type=range]{flex:1;min-width:120px}
+  .chk{display:inline-flex;gap:6px;align-items:center;min-width:0!important;cursor:pointer}
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  summary{cursor:pointer;color:var(--mut);font-weight:600}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar .sp{flex:1}
+  #list{display:flex;flex-direction:column;gap:12px}
+  .lab{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+  .lab .tape{background:#fff;border:1px solid #d5d8de;border-radius:4px;padding:6px 8px;overflow-x:auto;max-width:100%;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  button.qty{padding:5px 9px}
+  .lab canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+  .lab .meta{font-size:12px;color:var(--mut);min-width:90px}
+  .lab .meta b{color:var(--ink);font-size:13px;display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lab .warn{color:var(--warn)}
+  .lab .grow{flex:1;min-width:0}
+  #log{font:12px/1.5 Consolas,monospace;background:#15171c;color:#cbd5e1;border-radius:8px;padding:10px;max-height:160px;overflow:auto;white-space:pre-wrap;margin-top:12px}
+  .banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px 14px;border-radius:10px;margin:14px 20px 0;display:none}
+  .sv{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .sv:last-child{border-bottom:0}
+  .sv .nm{flex:1;min-width:0;cursor:pointer}
+  .sv .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sv .nm span{color:var(--mut);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sv button{padding:4px 9px;font-size:13px}
+  .sv button.del.armed{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+  .empty{color:var(--mut);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Éditeur <span>LetraTag 200B</span></h1>
+  <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Non connectée</span></span>
+  <span class="sp"></span>
+  <button id="btnConnect" class="primary">Connecter l'étiqueteuse</button>
+  <button id="btnDisconnect" disabled>Déconnecter</button>
+</header>
+<div class="banner" id="banner"></div>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Étiquettes</h2>
+      <textarea id="text" spellcheck="false" placeholder="Une étiquette par ligne&#10;Câbles HDMI&#10;NAS | Disque 2&#10;Épices"></textarea>
+      <p class="hint">Une ligne = une étiquette. Pour deux lignes sur la même étiquette, sépare-les avec <code>|</code> (ex. <code>Bureau | Tiroir 2</code>).</p>
+      <div class="row">
+        <button id="btnDate">Insérer la date</button>
+        <select id="dateFmt">
+          <option value="dmy">07/12/2026</option>
+          <option value="dmy2">07/12/26</option>
+          <option value="long">7 déc. 2026</option>
+          <option value="my">12/2026</option>
+          <option value="iso">2026-12-07</option>
+        </select>
+        <button id="btnClear">Vider</button>
+      </div>
+      <div class="row"><label for="copies"><b>Quantité</b> (par étiquette)</label>
+        <input type="number" id="copies" min="1" max="100" step="1" value="1">
+        <button class="qty" data-q="10">10</button><button class="qty" data-q="20">20</button><button class="qty" data-q="30">30</button><button class="qty" data-q="40">40</button>
+      </div>
+      <div class="row"><label for="symbol">Symbole</label>
+        <select id="symbol">
+          <option value="">Aucun</option>
+          <option value="★">★ Étoile</option>
+          <option value="♥">♥ Cœur</option>
+          <option value="☺">☺ Sourire</option>
+          <option value="✎">✎ Crayon</option>
+          <option value="⚽">⚽ Ballon</option>
+          <option value="✿">✿ Fleur</option>
+          <option value="♪">♪ Note</option>
+          <option value="☀">☀ Soleil</option>
+        </select>
+        <select id="symbolPos"><option value="before">Avant</option><option value="both">Avant et après</option><option value="after">Après</option></select>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Mes étiquettes</h2>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="saveName" placeholder="Nom (ex. Affaires d’école)" style="flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;min-width:150px">
+        <button id="btnSave" class="primary">Enregistrer</button>
+      </div>
+      <div id="saved"></div>
+      <div class="row" style="margin-bottom:0">
+        <button id="btnExport">Exporter dans un fichier</button>
+        <button id="btnImport">Importer</button>
+        <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+      </div>
+      <p class="hint">Enregistre le texte <i>et</i> la mise en forme. L'export sert de sauvegarde ou à passer sur un autre PC.</p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Mise en forme</h2>
+      <div class="row"><button id="btnDymo">Style appli Dymo (Clevern XS, 30 mm)</button></div>
+      <div class="row"><label for="font">Police</label>
+        <select id="font">
+          <option value="Arial">Arial</option>
+          <option value="'Arial Black'">Arial Black</option>
+          <option value="Bahnschrift">Bahnschrift</option>
+          <option value="'Segoe UI'">Segoe UI</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Tahoma">Tahoma</option>
+          <option value="Impact">Impact</option>
+          <option value="'Times New Roman'">Times New Roman</option>
+          <option value="Georgia">Georgia</option>
+          <option value="'Courier New'">Courier New</option>
+          <option value="Consolas">Consolas</option>
+          <option value="'Comic Sans MS'">Comic Sans MS</option>
+        </select>
+      </div>
+      <div class="row"><label>Style</label>
+        <label class="chk"><input type="checkbox" id="bold" checked> Gras</label>
+        <label class="chk"><input type="checkbox" id="italic"> Italique</label>
+        <label class="chk"><input type="checkbox" id="underline"> Souligné</label>
+        <label class="chk"><input type="checkbox" id="invert"> Inversé</label>
+      </div>
+      <div class="row"><label for="size">Taille du texte</label>
+        <input type="range" id="size" min="0" max="40" step="1" value="0">
+        <span id="sizeVal" style="min-width:56px">Auto</span>
+      </div>
+      <div class="row"><label for="spacing">Espacement lettres</label>
+        <input type="range" id="spacing" min="0" max="6" step="0.5" value="0">
+        <span id="spVal" style="min-width:56px">0</span>
+      </div>
+      <div class="row"><label for="align">Alignement (2 lignes)</label>
+        <select id="align"><option value="center">Centré</option><option value="left">Gauche</option><option value="right">Droite</option></select>
+      </div>
+      <div class="row"><label for="frame">Cadre</label>
+        <select id="frame"><option value="none">Aucun</option><option value="simple">Simple</option><option value="round">Arrondi</option><option value="double">Double</option></select>
+      </div>
+      <div class="row"><label for="marginStart">Marge avant (mm)</label>
+        <input type="number" id="marginStart" min="0" max="30" step="0.5" value="2">
+        <label for="marginEnd" style="min-width:0">après</label>
+        <input type="number" id="marginEnd" min="0" max="30" step="0.5" value="2">
+      </div>
+      <div class="row"><label for="length">Longueur fixe (mm)</label>
+        <input type="number" id="length" min="0" max="300" step="1" value="0">
+        <span class="hint" style="margin:0">0 = automatique</span>
+      </div>
+      <div class="row"><label>Copies</label>
+        <select id="copyMode"><option value="strip">Bande continue (rapide)</option><option value="single">Une impression par copie</option></select>
+      </div>
+      <div class="row"><label for="gap">Entre les copies</label>
+        <input type="number" id="gap" min="0" max="20" step="0.5" value="3"> <span class="hint" style="margin:0">mm</span>
+        <label class="chk"><input type="checkbox" id="cutMark" checked> Trait de coupe</label>
+      </div>
+
+      <details>
+        <summary>Réglages avancés</summary>
+        <p class="hint">À toucher seulement si l'impression sort tronquée, à l'envers ou échoue.</p>
+        <div class="row"><label for="rows">Hauteur utile (points)</label><input type="number" id="rows" min="16" max="32" value="30"></div>
+        <div class="row"><label for="threshold">Seuil noir/blanc</label><input type="range" id="threshold" min="60" max="220" value="140"><span id="thVal">140</span></div>
+        <div class="row"><label for="trailing">Avance finale (mm)</label><input type="number" id="trailing" min="0" max="20" step="0.5" value="6"></div>
+        <div class="row"><label>Orientation</label>
+          <label class="chk"><input type="checkbox" id="flip"> Retourner haut/bas</label>
+          <label class="chk"><input type="checkbox" id="mirror"> Miroir</label>
+        </div>
+        <div class="row"><label for="chunk">Taille des paquets</label><input type="number" id="chunk" min="20" max="500" value="180"> <span class="hint" style="margin:0">octets</span></div>
+        <div class="row"><label for="delay">Pause entre paquets</label><input type="number" id="delay" min="0" max="200" value="15"> <span class="hint" style="margin:0">ms</span></div>
+        <div class="row"><label for="perJob">Copies par envoi</label><input type="number" id="perJob" min="1" max="40" value="10"> <span class="hint" style="margin:0">en mode bande continue</span></div>
+        <div class="row"><button id="btnReset">Réinitialiser les réglages</button></div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">Aperçu</h2>
+        <span class="sp"></span>
+        <span id="count" class="hint" style="margin:0"></span>
+        <button id="btnTest">Étiquette de test</button>
+        <button id="btnPrintAll" class="primary" disabled>Tout imprimer</button>
+      </div>
+      <div id="list"></div>
+      <div id="log"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ---------- Protocole LetraTag 200B (d'après le projet open source thermal-label/letratag) ---------- */
+const SERVICE = 'be3dd650-2b3d-42f1-99c1-f0f749dd0678';
+const TX_UUID = 'be3dd651-2b3d-42f1-99c1-f0f749dd0678';
+const RX_UUID = 'be3dd652-2b3d-42f1-99c1-f0f749dd0678';
+const DPI = 200, FRAME = 32;
+const mm2dots = mm => Math.round(mm * DPI / 25.4);
+const STATUS = {0:'Imprimé ✔',1:'Terminé (code 1)',2:'Échec de l\'impression',3:'Imprimé, piles faibles',4:'Annulé',5:'Terminé (code 5)',6:'Piles trop faibles',7:'Cassette absente'};
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FIELDS = ['font','spacing','bold','italic','underline','invert','size','align','frame','marginStart','marginEnd','length','copies','copyMode','gap','cutMark','perJob','rows','threshold','trailing','flip','mirror','chunk','delay','dateFmt','symbol','symbolPos'];
+const DEFAULTS = {};
+
+function log(msg){const el=$('log');const t=new Date().toLocaleTimeString('fr-FR');el.textContent+=`[${t}] ${msg}\n`;el.scrollTop=el.scrollHeight;}
+
+function opts(){
+  return {
+    font:$('font').value, spacing:+$('spacing').value||0, bold:$('bold').checked, italic:$('italic').checked,
+    underline:$('underline').checked, invert:$('invert').checked,
+    size:+$('size').value, align:$('align').value, frame:$('frame').value,
+    marginStart:+$('marginStart').value||0, marginEnd:+$('marginEnd').value||0, length:+$('length').value||0,
+    copies:Math.max(1,Math.min(100,+$('copies').value||1)), copyMode:$('copyMode').value,
+    gap:Math.max(0,+$('gap').value||0), cutMark:$('cutMark').checked, perJob:Math.max(1,Math.min(40,+$('perJob').value||10)),
+    symbol:$('symbol').value, symbolPos:$('symbolPos').value,
+    rows:Math.max(8,Math.min(32,+$('rows').value||30)), threshold:+$('threshold').value,
+    trailing:+$('trailing').value||0, flip:$('flip').checked, mirror:$('mirror').checked,
+    chunk:Math.max(20,Math.min(500,+$('chunk').value||180)), delay:Math.max(0,+$('delay').value||0)
+  };
+}
+
+/* ---------- Rendu d'une étiquette en bitmap 1 bit (x = sens du ruban, y = travers, 32 points) ---------- */
+const mctx = document.createElement('canvas').getContext('2d');
+const fontStr = (o,px) => `${o.italic?'italic ':''}${o.bold?'bold ':''}${px}px ${o.font}`;
+
+function renderLabel(text, o){
+  let lines = text.split('|').map(s => s.trim()).slice(0,2);
+  if (lines.length === 2 && !lines[1]) lines.pop();
+  if (lines.length === 2 && !lines[0]) lines.shift();
+  if (o.symbol) lines = lines.map((l,i) => i ? l : (o.symbolPos !== 'after' ? o.symbol + ' ' : '') + l + (o.symbolPos !== 'before' ? ' ' + o.symbol : ''));
+  const rows = o.rows, top = Math.floor((FRAME - rows) / 2);
+  const hasFrame = o.frame !== 'none';
+  const fpad = hasFrame ? (o.frame === 'double' ? 6 : 4) : 0;
+  const innerTop = top + fpad, innerH = rows - 2 * fpad;
+  const gap = lines.length > 1 ? 2 : 0;
+  const ref = px => { mctx.font = fontStr(o,px); mctx.letterSpacing = o.spacing + 'px'; let asc = 0, desc = 0;
+    for (const l of ['Hgjpy', ...lines]) { if (!l) continue; const t = mctx.measureText(l); asc = Math.max(asc, t.actualBoundingBoxAscent); desc = Math.max(desc, t.actualBoundingBoxDescent); }
+    return {asc, desc}; };
+  const avail = (innerH - gap) / lines.length;
+  let px = o.size;
+  if (!px) { px = 64; while (px > 5) { const r = ref(px); if (r.asc + r.desc <= avail) break; px -= 0.5; } }
+  const r = ref(px);
+  mctx.font = fontStr(o,px); mctx.letterSpacing = o.spacing + 'px';
+  const mets = lines.map(l => { const t = mctx.measureText(l); return {w:Math.ceil(t.actualBoundingBoxLeft + t.actualBoundingBoxRight), left:t.actualBoundingBoxLeft}; });
+  const textW = Math.max(1, ...mets.map(m => m.w));
+  const hpad = hasFrame ? fpad + 2 : 0;
+  const contentW = textW + 2 * hpad;
+  const mS = mm2dots(o.marginStart), mE = mm2dots(o.marginEnd);
+  const fixed = o.length > 0 ? mm2dots(o.length) : 0;
+  const W = Math.max(contentW + mS + mE, fixed, 8);
+  const overflow = fixed > 0 && contentW + mS + mE > fixed;
+  const contentX = fixed > 0 ? Math.round((W - contentW) / 2) : mS;
+
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = FRAME;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0,0,W,FRAME);
+  c.fillStyle = '#000'; c.strokeStyle = '#000';
+  c.font = fontStr(o,px); c.letterSpacing = o.spacing + 'px'; c.textBaseline = 'alphabetic';
+  const lh = r.asc + r.desc;
+  const blockH = lines.length * lh + gap;
+  const y0 = innerTop + (innerH - blockH) / 2;
+  const x0 = contentX + hpad;
+  lines.forEach((l,i) => {
+    const m = mets[i];
+    let x = x0 + m.left;
+    if (o.align === 'center') x += (textW - m.w) / 2;
+    else if (o.align === 'right') x += textW - m.w;
+    const base = y0 + i * (lh + gap) + r.asc;
+    c.fillText(l, x, base);
+    if (o.underline && l) c.fillRect(Math.round(x - m.left), Math.round(base + 1), m.w, 1);
+  });
+  if (hasFrame) {
+    const fx = contentX, fy = top, fw = contentW, fh = rows;
+    if (o.frame === 'simple') { c.lineWidth = 2; c.strokeRect(fx+1, fy+1, fw-2, fh-2); }
+    else if (o.frame === 'round') { c.lineWidth = 2; c.beginPath(); c.roundRect(fx+1, fy+1, fw-2, fh-2, 6); c.stroke(); }
+    else { c.lineWidth = 1; c.strokeRect(fx+.5, fy+.5, fw-1, fh-1); c.strokeRect(fx+3.5, fy+3.5, fw-7, fh-7); }
+  }
+  const data = c.getImageData(0,0,W,FRAME).data;
+  const bits = new Uint8Array(W * FRAME);
+  for (let y = 0; y < FRAME; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    const lum = 0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2];
+    let b = lum < o.threshold ? 1 : 0;
+    if (o.invert && y >= top && y < top + rows) b ^= 1;
+    bits[y * W + x] = b;
+  }
+  return {w:W, bits, px, overflow, text};
+}
+
+/* ---------- Plusieurs copies à la suite sur une même bande ---------- */
+function makeStrip(lab, n, gapD, mark){
+  if (n <= 1) return lab;
+  const W = n * lab.w + (n - 1) * gapD, bits = new Uint8Array(W * FRAME);
+  for (let k = 0; k < n; k++) {
+    const x0 = k * (lab.w + gapD);
+    for (let y = 0; y < FRAME; y++) bits.set(lab.bits.subarray(y * lab.w, (y + 1) * lab.w), y * W + x0);
+    if (mark && k < n - 1) {
+      const xm = x0 + lab.w + Math.floor(gapD / 2);
+      for (let y = 0; y < FRAME; y++) if ((y >> 1) % 2 === 0) bits[y * W + xm] = 1;
+    }
+  }
+  return {w: W, bits, text: lab.text, px: lab.px};
+}
+
+/* ---------- Encodage du travail d'impression ---------- */
+function u32(n){return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];}
+
+function buildJob(label, o, copies = o.copies){
+  const W = label.w, trail = mm2dots(o.trailing), cols = W + trail;
+  const img = new Uint8Array(cols * 4);
+  for (let y = 0; y < FRAME; y++) for (let x = 0; x < W; x++) {
+    if (!label.bits[y * W + x]) continue;
+    const xs = o.mirror ? W - 1 - x : x;
+    const ys = o.flip ? FRAME - 1 - y : y;
+    img[4 * xs + 3 - (ys >> 3)] |= 1 << (7 - (ys & 7));
+  }
+  const payload = [
+    0x1B,0x73,0x9A,0x02,0x00,0x00,            // ESC s : début du travail
+    0x1B,0x23,copies,                         // ESC # : copies
+    0x1B,0x44,0x81,0x02,...u32(cols),...u32(32),...img, // ESC D : image
+    0x1B,0x70,0x30,                             // ESC p
+    0x1B,0x41,                                  // ESC A : demande de statut
+    0x1B,0x51                                   // ESC Q : fin
+  ];
+  const head = [0xFF,0xF0,0x12,0x34,...u32(payload.length)];
+  head.push(head.reduce((a,b) => a + b, 0) & 255);
+  const writes = [new Uint8Array(head)];
+  const n = Math.max(1, Math.ceil(payload.length / o.chunk));
+  if (n > 255) throw new Error('Étiquette trop longue');
+  for (let i = 0; i < n; i++) {
+    const idx = (i >= 27 ? i + 1 : i) & 255;          // l'index 27 est sauté (comportement observé)
+    const part = payload.slice(i * o.chunk, (i + 1) * o.chunk);
+    const w = [idx, ...part];
+    if (i === n - 1) w.push(0x12, 0x34);
+    writes.push(new Uint8Array(w));
+  }
+  return {writes, cols};
+}
+
+/* ---------- Bluetooth ---------- */
+let device = null, tx = null, rx = null, busy = false, pending = null;
+
+function setPill(state, txt){ const p = $('pill'); p.className = 'pill ' + state; $('pillTxt').textContent = txt; }
+function refreshButtons(){
+  const connected = !!tx;
+  $('btnConnect').disabled = connected || busy;
+  $('btnDisconnect').disabled = !connected || busy;
+  $('btnPrintAll').disabled = !connected || busy || !currentLabels.length;
+  $('btnTest').disabled = !connected || busy;
+  document.querySelectorAll('.btnOne').forEach(b => b.disabled = !connected || busy);
+}
+
+async function connect(){
+  if (!navigator.bluetooth) return;
+  try {
+    setPill('busy','Recherche…');
+    device = await navigator.bluetooth.requestDevice({
+      filters:[{namePrefix:'Letratag'},{namePrefix:'LetraTag'},{namePrefix:'DYMO LT'}],
+      optionalServices:[SERVICE]
+    });
+    device.addEventListener('gattserverdisconnected', onDisconnected);
+    setPill('busy','Connexion…');
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    tx = await svc.getCharacteristic(TX_UUID);
+    try {
+      rx = await svc.getCharacteristic(RX_UUID);
+      await rx.startNotifications();
+      rx.addEventListener('characteristicvaluechanged', onNotify);
+    } catch(e){ rx = null; log('Statut indisponible : ' + e.message); }
+    setPill('on', device.name || 'Connectée');
+    log('Connectée à ' + (device.name || 'l\'étiqueteuse'));
+  } catch(e){
+    tx = null; setPill('', 'Non connectée');
+    if (e.name !== 'NotFoundError') log('Connexion impossible : ' + e.message);
+  }
+  refreshButtons();
+}
+
+function onDisconnected(){ tx = null; rx = null; setPill('','Non connectée'); log('Étiqueteuse déconnectée'); busy = false; refreshButtons(); }
+
+function onNotify(ev){
+  const v = new Uint8Array(ev.target.value.buffer);
+  const hex = [...v].map(b => b.toString(16).padStart(2,'0')).join(' ');
+  for (let i = 0; i + 2 < v.length + 1; i++) {
+    if (v[i] === 0x1B && v[i+1] === 0x52 && i + 2 < v.length) {
+      const code = v[i+2];
+      if (pending) { pending(code); pending = null; }
+      return;
+    }
+  }
+  log('Notification : ' + hex);
+}
+
+async function sendJob(label, o, copies){
+  const {writes} = buildJob(label, o, copies);
+  const write = tx.properties.writeWithoutResponse && tx.writeValueWithoutResponse
+    ? v => tx.writeValueWithoutResponse(v) : v => tx.writeValue(v);
+  const result = new Promise(res => { pending = res; setTimeout(() => { if (pending === res){ pending = null; res(null);} }, 12000); });
+  for (const w of writes) { await write(w); if (o.delay) await sleep(o.delay); }
+  const code = rx ? await result : (await sleep(1500), null);
+  return code;
+}
+
+async function printLabels(list){
+  if (!tx || busy || !list.length) return;
+  busy = true; refreshButtons(); setPill('busy','Impression…');
+  const o = opts();
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const lab = list[i];
+      log(`Impression ${i+1}/${list.length} : « ${lab.text} »${o.copies>1?' ×'+o.copies:''}`);
+      // La LT-200B ignore la commande « copies » : on dessine les copies à la suite sur la bande.
+      const jobs = [];
+      if (o.copyMode === 'single') { for (let k = 0; k < o.copies; k++) jobs.push(lab); }
+      else {
+        const gapD = mm2dots(o.gap), maxCols = Math.floor((240 * o.chunk - 64) / 4) - mm2dots(o.trailing);
+        const fit = Math.max(1, Math.floor((maxCols + gapD) / (lab.w + gapD)));
+        const per = Math.min(o.perJob, fit);
+        for (let left = o.copies; left > 0; left -= per) jobs.push(makeStrip(lab, Math.min(per, left), gapD, o.cutMark));
+      }
+      const rounds = jobs.length;
+      let stop = false;
+      for (let k = 0; k < rounds; k++) {
+        const code = await sendJob(jobs[k], o, 1);
+        const pre = rounds > 1 ? `  ${k+1}/${rounds} : ` : '  ';
+        if (code === null) log(pre + 'pas de réponse de l\'étiqueteuse (l\'étiquette est peut-être quand même sortie).');
+        else log(pre + (STATUS[code] || 'Code ' + code));
+        if (code === 2 || code === 4 || code === 6 || code === 7) { stop = true; break; }
+        if (k < rounds - 1) await sleep(500);
+      }
+      if (stop) { log('Série interrompue.'); break; }
+      if (i < list.length - 1) await sleep(600);
+    }
+  } catch(e){ log('Erreur : ' + e.message); }
+  busy = false; if (tx) setPill('on', device.name || 'Connectée'); refreshButtons();
+}
+
+/* ---------- Aperçu ---------- */
+let currentLabels = [];
+function drawPreview(label, o){
+  const S = 3, trail = 0;
+  const cv = document.createElement('canvas');
+  cv.width = label.w * S; cv.height = FRAME * S;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle = '#111';
+  for (let y = 0; y < FRAME; y++) for (let x = 0; x < label.w; x++)
+    if (label.bits[y * label.w + x]) c.fillRect(x * S, y * S, S, S);
+  return cv;
+}
+
+function render(){
+  const o = opts();
+  const texts = $('text').value.split('\n').map(s => s.trim()).filter(Boolean);
+  currentLabels = texts.map(t => renderLabel(t, o));
+  const list = $('list'); list.innerHTML = '';
+  if (!currentLabels.length) list.innerHTML = '<div class="empty">Tape du texte à gauche pour voir l\'aperçu.</div>';
+  currentLabels.forEach((lab) => {
+    const row = document.createElement('div'); row.className = 'lab';
+    const len = (lab.w / DPI * 25.4);
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const q = o.copies > 1 ? ` · ×${o.copies}` : '';
+    meta.innerHTML = `<b></b>≈ ${(len/10).toFixed(1)} cm${q}` + (lab.overflow ? '<br><span class="warn">Texte plus long que la longueur fixe</span>' : '');
+    meta.querySelector('b').textContent = lab.text;
+    const g = document.createElement('div'); g.className = 'grow';
+    const tape = document.createElement('div'); tape.className = 'tape'; tape.style.display = 'inline-block';
+    tape.appendChild(drawPreview(lab, o)); g.appendChild(tape);
+    const b = document.createElement('button'); b.textContent = 'Imprimer'; b.className = 'btnOne';
+    b.onclick = () => printLabels([lab]);
+    row.append(g, meta, b); list.appendChild(row);
+  });
+  $('count').textContent = currentLabels.length ? `${currentLabels.length} étiquette${currentLabels.length>1?'s':''}` : '';
+  $('btnPrintAll').textContent = currentLabels.length > 1 ? `Tout imprimer (${currentLabels.length})` : 'Imprimer';
+  $('sizeVal').textContent = +$('size').value ? $('size').value + ' px' : 'Auto';
+  $('spVal').textContent = +$('spacing').value ? $('spacing').value + ' px' : '0';
+  $('thVal').textContent = $('threshold').value;
+  refreshButtons(); save();
+}
+
+/* ---------- Sauvegarde locale ---------- */
+function save(){
+  try {
+    const s = {text:$('text').value};
+    FIELDS.forEach(f => { const el = $(f); s[f] = el.type === 'checkbox' ? el.checked : el.value; });
+    localStorage.setItem('letratag-editor', JSON.stringify(s));
+  } catch(e){}
+}
+function load(){
+  FIELDS.forEach(f => { const el = $(f); DEFAULTS[f] = el.type === 'checkbox' ? el.checked : el.value; });
+  try {
+    const s = JSON.parse(localStorage.getItem('letratag-editor') || 'null');
+    if (!s) return;
+    if (typeof s.text === 'string') $('text').value = s.text;
+    FIELDS.forEach(f => { if (f in s) { const el = $(f); if (el.type === 'checkbox') el.checked = s[f]; else el.value = s[f]; } });
+  } catch(e){}
+}
+
+/* ---------- Mes étiquettes ---------- */
+const SKEY = 'letratag-saved';
+let savedMem = [];
+function getSaved(){ try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch(e){ return savedMem; } }
+function putSaved(a){ savedMem = a; try { localStorage.setItem(SKEY, JSON.stringify(a)); } catch(e){ log('Stockage indisponible : pense à exporter.'); } }
+function snapshot(){ const st = {}; FIELDS.forEach(f => { const el = $(f); st[f] = el.type === 'checkbox' ? el.checked : el.value; }); return st; }
+function applySnap(it){
+  $('text').value = it.text || '';
+  FIELDS.forEach(f => { if (it.settings && f in it.settings) { const el = $(f); if (el.type === 'checkbox') el.checked = it.settings[f]; else el.value = it.settings[f]; } });
+  $('saveName').value = it.name; render();
+}
+function renderSaved(){
+  const box = $('saved'); box.innerHTML = '';
+  const a = getSaved();
+  if (!a.length) { box.innerHTML = '<p class="hint" style="margin:4px 0 8px">Aucune étiquette enregistrée pour l\'instant.</p>'; return; }
+  a.forEach((it, i) => {
+    const row = document.createElement('div'); row.className = 'sv';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.title = 'Ouvrir';
+    const n = (it.text || '').split('\n').filter(x => x.trim()).length;
+    const q = it.settings && +it.settings.copies > 1 ? ` · ×${it.settings.copies}` : '';
+    nm.innerHTML = '<b></b><span></span>';
+    nm.querySelector('b').textContent = it.name;
+    nm.querySelector('span').textContent = `${n} étiquette${n>1?'s':''}${q} — ${(it.text||'').split('\n').filter(x=>x.trim()).slice(0,3).join(', ')}`;
+    nm.onclick = () => { applySnap(it); log(`« ${it.name} » ouvert`); };
+    const op = document.createElement('button'); op.textContent = 'Ouvrir'; op.onclick = nm.onclick;
+    const pr = document.createElement('button'); pr.textContent = 'Imprimer'; pr.className = 'btnOne';
+    pr.onclick = () => { applySnap(it); printLabels(currentLabels); };
+    const del = document.createElement('button'); del.textContent = '✕'; del.className = 'del'; del.title = 'Supprimer';
+    del.onclick = () => {
+      if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Supprimer ?'; setTimeout(() => { del.classList.remove('armed'); del.textContent = '✕'; }, 3000); return; }
+      const arr = getSaved(); arr.splice(i, 1); putSaved(arr); renderSaved(); refreshButtons();
+    };
+    row.append(nm, op, pr, del); box.appendChild(row);
+  });
+  refreshButtons();
+}
+function saveCurrent(){
+  const text = $('text').value.trim();
+  if (!text) { log('Rien à enregistrer : la zone de texte est vide.'); return; }
+  const name = $('saveName').value.trim() || text.split('\n')[0].replace('|',' ').trim();
+  const a = getSaved(); const it = {name, text, settings:snapshot(), date:new Date().toISOString()};
+  const k = a.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+  if (k >= 0) { a[k] = it; log(`« ${name} » mis à jour`); } else { a.unshift(it); log(`« ${name} » enregistré`); }
+  putSaved(a); $('saveName').value = name; renderSaved();
+}
+function exportSaved(){
+  const blob = new Blob([JSON.stringify({app:'letratag-editor', version:1, labels:getSaved()}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `etiquettes-letratag-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function importSaved(file){
+  try {
+    const data = JSON.parse(await file.text());
+    const inc = Array.isArray(data) ? data : data.labels;
+    if (!Array.isArray(inc)) throw new Error('format inconnu');
+    const a = getSaved(); let n = 0;
+    inc.forEach(it => { if (!it || !it.name) return; const k = a.findIndex(x => x.name.toLowerCase() === it.name.toLowerCase()); if (k >= 0) a[k] = it; else a.push(it); n++; });
+    putSaved(a); renderSaved(); log(`${n} étiquette(s) importée(s)`);
+  } catch(e){ log('Import impossible : ' + e.message); }
+}
+
+/* ---------- Date ---------- */
+function dateStr(fmt){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const mois = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  return {dmy:`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`, dmy2:`${p(d.getDate())}/${p(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`,
+    long:`${d.getDate()} ${mois[d.getMonth()]} ${d.getFullYear()}`, my:`${p(d.getMonth()+1)}/${d.getFullYear()}`,
+    iso:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}[fmt];
+}
+
+/* ---------- Initialisation ---------- */
+load();
+document.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', render));
+$('btnConnect').onclick = connect;
+$('btnDisconnect').onclick = () => { if (device && device.gatt.connected) device.gatt.disconnect(); };
+$('btnPrintAll').onclick = () => printLabels(currentLabels);
+$('btnTest').onclick = () => printLabels([renderLabel('TEST LetraTag', opts())]);
+$('btnClear').onclick = () => { $('text').value = ''; render(); $('text').focus(); };
+$('btnDate').onclick = () => {
+  const ta = $('text'), s = dateStr($('dateFmt').value);
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  ta.value = ta.value.slice(0,a) + s + ta.value.slice(b);
+  ta.focus(); ta.selectionStart = ta.selectionEnd = a + s.length; render();
+};
+document.querySelectorAll('.qty').forEach(b => b.onclick = () => { $('copies').value = b.dataset.q; render(); });
+$('btnDymo').onclick = () => {
+  const set = {font:'Verdana', bold:true, italic:false, underline:false, invert:false, spacing:'1.5', size:'13', align:'center', frame:'none', marginStart:'2', marginEnd:'2', length:'30', symbol:''};
+  for (const [k,v] of Object.entries(set)) { const el = $(k); if (el.type === 'checkbox') el.checked = v; else el.value = v; }
+  render();
+};
+$('btnSave').onclick = saveCurrent;
+$('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') saveCurrent(); });
+$('btnExport').onclick = exportSaved;
+$('btnImport').onclick = () => $('fileImport').click();
+$('fileImport').onchange = e => { if (e.target.files[0]) importSaved(e.target.files[0]); e.target.value = ''; };
+$('btnReset').onclick = () => { FIELDS.forEach(f => { const el = $(f); if (el.type === 'checkbox') el.checked = DEFAULTS[f]; else el.value = DEFAULTS[f]; }); render(); };
+
+(async () => {
+  const ban = $('banner');
+  if (!navigator.bluetooth) {
+    ban.style.display = 'block';
+    ban.textContent = 'Ce navigateur ne gère pas le Bluetooth web. Ouvre ce fichier dans Google Chrome ou Microsoft Edge (pas Firefox). L\'aperçu fonctionne quand même.';
+    $('btnConnect').disabled = true;
+  } else if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability())) {
+    ban.style.display = 'block';
+    ban.textContent = 'Le Bluetooth semble désactivé ou absent sur ce PC. Active-le dans les paramètres Windows puis recharge la page.';
+  }
+})();
+renderSaved();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+render();
+log('Prêt. Allume l\'étiqueteuse, ferme l\'appli LetraTag Connect sur ton téléphone, puis clique sur « Connecter ».');
+</script>
+</body>
+</html>
