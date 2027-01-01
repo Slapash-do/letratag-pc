@@ -4,7 +4,11 @@
 
 Une page web toute simple pour **créer et imprimer des étiquettes sur une DYMO LetraTag 200B depuis un PC**, en Bluetooth, sans passer par l'appli mobile.
 
-![Capture de l'éditeur](capture.png)
+<p align="center">
+  <img src="capture.png" alt="L'éditeur en français" width="49%">
+  <img src="capture-en.png" alt="L'éditeur en anglais" width="49%">
+</p>
+<p align="center"><i>En français ou en anglais, au choix (bouton 🌐)</i></p>
 
 > ⚠️ Projet perso, fait pour mes propres besoins (avec l'aide de l'IA Claude). Il n'est **ni officiel ni soutenu par DYMO**. Il marche chez moi, mais sans garantie : une mise à jour de l'étiqueteuse pourrait le casser.
 
