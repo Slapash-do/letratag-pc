@@ -32,7 +32,7 @@ Une page web toute simple pour **créer et imprimer des étiquettes sur une DYMO
 
 ## 🚀 Utilisation
 
-1. Ouvre la page en ligne (lien GitHub Pages en haut à droite de ce dépôt, rubrique « About »), ou télécharge `index.html` et ouvre-le dans Chrome ou Edge.
+1. Ouvre la page en ligne (lien GitHub Pages en haut à droite de ce dépôt, rubrique « About »), ou télécharge [`letratag-pc.zip`](https://github.com/Slapash-do/letratag-pc/releases/latest/download/letratag-pc.zip), décompresse-le et ouvre `index.html` dans Chrome ou Edge.
 2. Allume l'étiqueteuse et **ferme l'appli LetraTag Connect** sur ton téléphone (une seule connexion à la fois).
 3. Clique sur **Connecter l'étiqueteuse** et choisis « Letratag… » dans la liste.
 4. Tape tes étiquettes, vérifie l'aperçu, clique sur **Imprimer**.

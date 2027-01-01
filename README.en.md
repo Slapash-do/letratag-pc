@@ -28,7 +28,7 @@ A simple web page to **design and print labels on a DYMO LetraTag 200B from a PC
 
 ## 🚀 How to use
 
-1. Open the online page (GitHub Pages link in the "About" section of this repository), or download `index.html` and open it in Chrome or Edge.
+1. Open the online page (GitHub Pages link in the "About" section of this repository), or download [`letratag-pc.zip`](https://github.com/Slapash-do/letratag-pc/releases/latest/download/letratag-pc.zip), unzip it and open `index.html` in Chrome or Edge.
 2. Turn on the label maker and **close the LetraTag Connect app** on your phone (only one connection at a time).
 3. Click **Connect label maker** and pick "Letratag…" in the list.
 4. Type your labels, check the preview, click **Print**.
