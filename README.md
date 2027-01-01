@@ -18,6 +18,7 @@ Une page web toute simple pour **créer et imprimer des étiquettes sur une DYMO
 - 👀 Aperçu de chaque étiquette avant impression
 - 💾 « Mes étiquettes » : enregistrer ses étiquettes avec leur mise en forme, les réimprimer en un clic, export et import dans un fichier
 - 🎨 Bouton « Style appli Dymo » qui imite le rendu de l'appli officielle
+- 🌐 Interface en français ou en anglais (bouton 🌐, langue du navigateur par défaut)
 
 ## 🧰 Ce qu'il faut
 
@@ -37,7 +38,7 @@ Rien n'est installé et rien n'est envoyé sur Internet : tout se passe dans ton
 ## 🛠️ Si ça ne marche pas
 
 - Rien ne sort, texte coupé ou à l'envers : ouvre **Réglages avancés** (Retourner haut/bas, Miroir, taille des paquets).
-- Les séries ne sortent pas : choisis « Une impression par copie » à côté de la quantité.
+- Les séries ne sortent pas : choisis « Une impression par copie » à la ligne « Copies » de la mise en forme.
 - Le journal en bas de l'aperçu indique ce que répond l'étiqueteuse.
 
 ## 🤖 Pour une autre étiqueteuse Bluetooth
