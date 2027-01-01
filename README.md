@@ -37,7 +37,9 @@ Une page web toute simple pour **créer et imprimer des étiquettes sur une DYMO
 3. Clique sur **Connecter l'étiqueteuse** et choisis « Letratag… » dans la liste.
 4. Tape tes étiquettes, vérifie l'aperçu, clique sur **Imprimer**.
 
-Rien n'est installé et rien n'est envoyé sur Internet : tout se passe dans ton navigateur, et tes étiquettes enregistrées restent dans ce navigateur.
+Rien n'est installé : tout se passe dans ton navigateur, et tes étiquettes enregistrées restent dans ce navigateur. **Le texte de tes étiquettes n'est jamais envoyé sur Internet.**
+
+📊 La page en ligne compte, de façon anonyme, le nombre de visites et d'impressions avec [GoatCounter](https://www.goatcounter.com) (sans cookies, sans données personnelles, juste un chiffre). La version téléchargée, ouverte depuis ton PC, ne compte rien.
 
 ## 🛠️ Si ça ne marche pas
 
@@ -54,6 +56,10 @@ Ce code ne parle que le « langage » de la LetraTag 200B. Pour un autre modèle
 - Le protocole Bluetooth de la LT-200B vient du travail du projet open source [thermal-label/letratag](https://github.com/thermal-label/letratag) (licence MIT). Merci à eux !
 - Page écrite avec l'aide de Claude (Anthropic).
 - DYMO et LetraTag sont des marques de leurs propriétaires. Ce projet n'a aucun lien avec eux.
+
+## 🔢 Versions
+
+Voir [CHANGELOG.md](CHANGELOG.md).
 
 ## 📄 Licence
 

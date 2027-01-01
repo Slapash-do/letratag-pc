@@ -62,7 +62,7 @@
 </head>
 <body>
 <header>
-  <h1 data-i18n-html="h1">Éditeur <span>LetraTag 200B</span></h1>
+  <h1 data-i18n-html="h1" title="v1.1.0">Éditeur <span>LetraTag 200B</span></h1>
   <span class="pill" id="pill"><span class="dot"></span><span id="pillTxt"></span></span>
   <span class="sp"></span>
   <button id="btnLang" title="Language / Langue"></button>
@@ -514,6 +514,7 @@ async function printLabels(list){
   if (!tx || busy || !list.length) return;
   busy = true; refreshButtons(); setPill('busy','pill_printing');
   const o = opts();
+  countPrint();
   try {
     for (let i = 0; i < list.length; i++) {
       const lab = list[i];
@@ -542,6 +543,14 @@ async function printLabels(list){
     }
   } catch(e){ log(t('log_error',{e:e.message})); }
   busy = false; if (tx) setPill('on', 'pill_on', device.name); refreshButtons();
+}
+
+/* ---------- Compteur anonyme (GoatCounter, sans cookies) ----------
+   Seulement un chiffre : une visite de la page en ligne, et +1 à chaque impression.
+   Le texte des étiquettes n'est jamais envoyé. Rien n'est compté quand la page est ouverte depuis le PC (fichier local). */
+const APP_VERSION = '1.1.0';
+function countPrint(){
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: 'impression', title: 'Impression', event: true}); } catch(e){}
 }
 
 /* ---------- Aperçu ---------- */
@@ -718,5 +727,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 render();
 log(t('ready'));
 </script>
+<script data-goatcounter="https://letratag-pc.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

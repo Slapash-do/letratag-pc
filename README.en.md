@@ -33,7 +33,9 @@ A simple web page to **design and print labels on a DYMO LetraTag 200B from a PC
 3. Click **Connect label maker** and pick "Letratag…" in the list.
 4. Type your labels, check the preview, click **Print**.
 
-Nothing is installed and nothing is sent over the Internet: everything runs in your browser, and saved labels stay in that browser.
+Nothing is installed: everything runs in your browser, and saved labels stay in that browser. **The text of your labels is never sent over the Internet.**
+
+📊 The online page anonymously counts visits and prints with [GoatCounter](https://www.goatcounter.com) (no cookies, no personal data, just a number). The downloaded version, opened from your PC, counts nothing.
 
 ## 🛠️ Troubleshooting
 
@@ -50,6 +52,10 @@ This code only speaks the LetraTag 200B's "language". Another model needs its ow
 - The LT-200B Bluetooth protocol comes from the open source project [thermal-label/letratag](https://github.com/thermal-label/letratag) (MIT license). Thanks to them!
 - Page written with help from Claude (Anthropic).
 - DYMO and LetraTag are trademarks of their respective owners. This project is not affiliated with them.
+
+## 🔢 Versions
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## 📄 License
 
